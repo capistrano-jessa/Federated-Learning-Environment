@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FL Hub — Flight Price Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#04080f;--bg2:#080e1a;--bg3:#0c1424;--bg4:#101c2e;
+  --border:#162235;--border2:#1e3050;
+  --text:#b8cce0;--dim:#3d5a78;--bright:#e8f2ff;
+  --sky:#38bdf8;--sky-dim:#0d3a56;--sky-glow:rgba(56,189,248,.12);
+  --gold:#f59e0b;--gold-dim:#6b4206;--gold-glow:rgba(245,158,11,.1);
+  --green:#34d399;--green-dim:#0a3028;--green-glow:rgba(52,211,153,.1);
+  --red:#f87171;--orange:#fb923c;--purple:#a78bfa;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* grid bg */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(56,189,248,.06) 0%, transparent 70%),
+    linear-gradient(rgba(22,34,53,.35) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(22,34,53,.35) 1px,transparent 1px);
+  background-size:100% 100%, 48px 48px, 48px 48px}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 24px 80px}
+
+/* header */
+header{padding:28px 0 22px;border-bottom:1px solid var(--border);margin-bottom:28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.h-brand{display:flex;align-items:center;gap:14px}
+.h-icon{width:40px;height:40px;border-radius:10px;background:var(--sky-glow);border:1px solid var(--sky-dim);
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+.h-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--bright)}
+.h-sub{font-size:10px;color:var(--dim);margin-top:3px;letter-spacing:.08em;text-transform:uppercase}
+.h-right{display:flex;align-items:center;gap:10px}
+
+.env-pill{font-size:10px;padding:4px 12px;border-radius:20px;
+  background:var(--sky-glow);border:1px solid var(--sky-dim);color:var(--sky);letter-spacing:.06em}
+
+.ver-badge{display:flex;flex-direction:column;align-items:center;padding:8px 20px;
+  border-radius:10px;background:var(--bg3);border:1px solid var(--border2)}
+.ver-badge .vl{font-size:9px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.ver-badge .vn{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;
+  color:var(--bright);line-height:1;transition:color .3s}
+.ver-badge .vn.bump{animation:vbump .55s ease;color:var(--sky)}
+.ver-badge .vs{font-size:9px;color:var(--dim);margin-top:2px}
+@keyframes vbump{0%,100%{transform:scale(1)}35%{transform:scale(1.32);color:var(--sky)}}
+
+/* cards */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.card-head{padding:13px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--bright)}
+.card-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.sec-label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+
+/* metric tiles */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.met{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:12px 14px;text-align:center;position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.met.sky::before{background:var(--sky-glow)} .met.sky:hover::before{opacity:1}
+.met.gold::before{background:var(--gold-glow)} .met.gold:hover::before{opacity:1}
+.met.green::before{background:var(--green-glow)} .met.green:hover::before{opacity:1}
+.met .ml{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.met .mv{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--bright);position:relative}
+.met .mv.sky-c{color:var(--sky)} .met .mv.gold-c{color:var(--gold)} .met .mv.green-c{color:var(--green)}
+.met .mu{font-size:9px;color:var(--dim);margin-top:2px;position:relative}
+
+/* split table */
+.split-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.split-tbl th{color:var(--dim);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);
+  font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+.split-tbl td{padding:7px 10px;border-bottom:1px solid var(--border)}
+.split-tbl tr:last-child td{border-bottom:none}
+.split-tbl td.set-name{color:var(--sky);font-weight:600}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:8px;
+  border:1px solid;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-sky{background:var(--sky-glow);border-color:var(--sky-dim);color:var(--sky)}
+.btn-sky:not(:disabled):hover{background:rgba(56,189,248,.2);border-color:var(--sky);
+  box-shadow:0 0 14px rgba(56,189,248,.2)}
+
+/* log */
+.log-wrap{background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.log-head{background:var(--bg3);border-bottom:1px solid var(--border);padding:9px 14px;
+  display:flex;align-items:center;justify-content:space-between}
+.log-head-left{display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:5px} .dot{width:8px;height:8px;border-radius:50%}
+.log-lbl{font-size:10px;color:var(--dim);font-family:'Inter',sans-serif}
+.log-clear{font-size:9px;color:var(--dim);cursor:pointer;padding:2px 8px;border-radius:4px;
+  border:1px solid var(--border);background:transparent}
+.log-clear:hover{color:var(--text);border-color:var(--border2)}
+.log-body{padding:12px 16px;height:260px;overflow-y:auto;font-size:11px;line-height:1.8;
+  font-family:'Space Grotesk',monospace;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.log-body::-webkit-scrollbar{width:3px}
+.log-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.ll{display:block;padding:1px 0}
+.ll.info{color:var(--text)} .ll.success{color:var(--green)} .ll.metric{color:var(--gold)}
+.ll.data{color:#5b8ab5} .ll.warn{color:var(--orange)} .ll.error{color:var(--red)}
+.ll.divider{color:var(--border2)}
+
+/* pills */
+.pill{font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid;letter-spacing:.05em;font-weight:500}
+.pill.pending{border-color:var(--border2);color:var(--dim)}
+.pill.running{border-color:var(--sky-dim);color:var(--sky);background:var(--sky-glow)}
+.pill.done{border-color:var(--green-dim);color:var(--green);background:var(--green-glow)}
+
+/* version chain */
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+.chain-item{display:flex;align-items:center;gap:8px}
+.chain-ver{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;
+  padding:5px 12px;border-radius:6px;border:1px solid;white-space:nowrap;text-align:center}
+.chain-ver.initial{border-color:var(--gold-dim);color:var(--gold);background:var(--gold-glow)}
+.chain-ver.agg{border-color:var(--sky-dim);color:var(--sky);background:var(--sky-glow)}
+.chain-ver.latest{border-color:var(--green-dim);color:var(--green);background:var(--green-glow);
+  box-shadow:0 0 10px rgba(52,211,153,.2)}
+.chain-from{font-size:9px;color:var(--dim);margin-top:3px;text-align:center}
+.chain-arrow{color:var(--dim);font-size:14px}
+
+/* history table */
+.hist-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.hist-tbl th{color:var(--dim);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);
+  font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+.hist-tbl td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.hist-tbl tr:last-child td{border-bottom:none}
+.hist-tbl tr.hl td{background:rgba(56,189,248,.05)}
+.hist-tbl td.ver{color:var(--sky);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px}
+
+/* feature importance bar */
+.feat-bar{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.feat-name{font-size:10px;color:var(--text);width:130px;flex-shrink:0}
+.feat-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.feat-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--sky-dim),var(--sky));transition:width .8s ease}
+.feat-val{font-size:10px;color:var(--dim);width:40px;text-align:right;flex-shrink:0}
+
+.spinner{display:inline-block;width:9px;height:9px;border:2px solid transparent;
+  border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* dataset info row */
+.ds-row{display:flex;gap:8px;flex-wrap:wrap}
+.ds-chip{background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+  padding:8px 14px;font-size:11px;display:flex;align-items:center;gap:8px}
+.ds-chip .dc-icon{font-size:14px}
+.ds-chip .dc-val{color:var(--bright);font-weight:600}
+.ds-chip .dc-lbl{color:var(--dim);font-size:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="h-brand">
+    <div class="h-icon">✈️</div>
+    <div>
+      <div class="h-title">FL Hub — Main Server</div>
+      <div class="h-sub">Federated Learning · Indian Flight Price Prediction · Port 8000</div>
+    </div>
+  </div>
+  <div class="h-right">
+    <span class="env-pill">ENV 1 · PORT 8000</span>
+    <div class="ver-badge">
+      <div class="vl">Model Ver.</div>
+      <div class="vn" id="ver-num">—</div>
+      <div class="vs" id="ver-sub">not trained</div>
+    </div>
+  </div>
+</header>
+
+<!-- Dataset info -->
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">Dataset — Clean_Dataset.csv</div>
+    <span class="pill done">LOADED</span>
+  </div>
+  <div class="card-body">
+    <div class="ds-row">
+      <div class="ds-chip"><span class="dc-icon">🗄️</span><div><div class="dc-val">300,153</div><div class="dc-lbl">Total rows</div></div></div>
+      <div class="ds-chip"><span class="dc-icon">✈️</span><div><div class="dc-val">6 Airlines</div><div class="dc-lbl">SpiceJet, Indigo, Vistara…</div></div></div>
+      <div class="ds-chip"><span class="dc-icon">🏙️</span><div><div class="dc-val">6 Cities</div><div class="dc-lbl">Delhi, Mumbai, Bangalore…</div></div></div>
+      <div class="ds-chip"><span class="dc-icon">💰</span><div><div class="dc-val">₹1,105–₹1,23,071</div><div class="dc-lbl">Price range (INR)</div></div></div>
+      <div class="ds-chip"><span class="dc-icon">🎯</span><div><div class="dc-val">Regression</div><div class="dc-lbl">Predict ticket price</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Version Chain -->
+<div class="card" id="chain-card" style="display:none">
+  <div class="card-head">
+    <div class="card-title">Model Version Chain</div>
+    <span class="pill running" id="chain-pill">LIVE</span>
+  </div>
+  <div class="card-body">
+    <div class="sec-label">Each company submission immediately merges with the current live model</div>
+    <div class="chain" id="chain-row"></div>
+    <div>
+      <div class="sec-label">Average Metrics — All Aggregation Rounds</div>
+      <div class="metrics">
+        <div class="met sky"><div class="ml">Avg RMSE</div><div class="mv sky-c" id="avg-rmse">—</div><div class="mu">INR</div></div>
+        <div class="met gold"><div class="ml">Avg MAE</div><div class="mv gold-c" id="avg-mae">—</div><div class="mu">INR</div></div>
+        <div class="met green"><div class="ml">Avg R²</div><div class="mv green-c" id="avg-r2">—</div><div class="mu">score</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Latest Aggregated Metrics</div>
+      <div class="metrics">
+        <div class="met sky"><div class="ml">RMSE</div><div class="mv sky-c" id="v2-rmse">—</div><div class="mu">INR</div></div>
+        <div class="met gold"><div class="ml">MAE</div><div class="mv gold-c" id="v2-mae">—</div><div class="mu">INR</div></div>
+        <div class="met green"><div class="ml">R²</div><div class="mv green-c" id="v2-r2">—</div><div class="mu">score</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 1 & 2 -->
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">Step 1 &amp; 2 — Preprocess, Split &amp; Train Initial Model</div>
+    <span class="pill running" id="s1-pill">AUTO-RUNNING</span>
+  </div>
+  <div class="card-body">
+    <div style="font-size:11px;color:var(--dim)">
+      ⚡ Runs automatically on server startup. Algorithm: <strong style="color:var(--sky)">RandomForestRegressor (100 trees)</strong>
+    </div>
+    <div id="split-block" style="display:none">
+      <div class="sec-label">Data Split Summary</div>
+      <table class="split-tbl">
+        <thead><tr><th>Set</th><th>Purpose</th><th>Train</th><th>Test</th><th>Avg Price</th></tr></thead>
+        <tbody id="split-tbody"></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="sec-label">Initial Model Metrics (Set-1 Test) — v1</div>
+      <div class="metrics">
+        <div class="met sky"><div class="ml">RMSE</div><div class="mv sky-c" id="mm-rmse">—</div><div class="mu">INR</div></div>
+        <div class="met gold"><div class="ml">MAE</div><div class="mv gold-c" id="mm-mae">—</div><div class="mu">INR</div></div>
+        <div class="met green"><div class="ml">R²</div><div class="mv green-c" id="mm-r2">—</div><div class="mu">score</div></div>
+      </div>
+    </div>
+    <div class="log-wrap">
+      <div class="log-head">
+        <div class="log-head-left">
+          <div class="dots">
+            <div class="dot" style="background:#f87171"></div>
+            <div class="dot" style="background:#fbbf24"></div>
+            <div class="dot" style="background:#34d399"></div>
+          </div>
+          <span class="log-lbl">main_server.log</span>
+        </div>
+      </div>
+      <div class="log-body" id="log-main"><span class="ll data">Waiting to start...</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- FedAvg Log -->
+<div class="card" style="border-color:var(--sky-dim)">
+  <div class="card-head" style="background:var(--sky-glow)">
+    <div class="card-title" style="color:var(--sky)">FedAvg Log — Tree Pooling Aggregation</div>
+    <span class="pill pending" id="agg-pill">IDLE</span>
+  </div>
+  <div class="card-body">
+    <div style="font-size:11px;color:var(--dim)">
+      FedAvg pools decision trees from company regressors into the global model. No raw data shared — only model weights.
+    </div>
+    <div class="log-wrap">
+      <div class="log-head">
+        <div class="log-head-left">
+          <div class="dots">
+            <div class="dot" style="background:var(--sky)"></div>
+            <div class="dot" style="background:var(--sky)"></div>
+            <div class="dot" style="background:var(--sky)"></div>
+          </div>
+          <span class="log-lbl">fedavg.log — all rounds</span>
+        </div>
+        <button class="log-clear" onclick="document.getElementById('log-agg').innerHTML=''">clear</button>
+      </div>
+      <div class="log-body" id="log-agg"><span class="ll data">Waiting for company submissions...</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- History Table -->
+<div class="card" id="hist-card" style="display:none">
+  <div class="card-head"><div class="card-title">Aggregation History</div></div>
+  <div class="card-body">
+    <table class="hist-tbl">
+      <thead><tr><th>Version</th><th>Submitted By</th><th>RMSE (₹)</th><th>MAE (₹)</th><th>R²</th></tr></thead>
+      <tbody id="hist-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+<script>
+let lastVersion = 0;
+
+function streamLog(ch, domId, onDone) {
+  const el = document.getElementById(domId);
+  const es = new EventSource(`/stream/${ch}`);
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if(d.msg==='__PING__') return;
+    if(d.msg==='__DONE__'){ es.close(); if(onDone) onDone(); return; }
+    const s = document.createElement('span');
+    s.className = `ll ${d.kind}`; s.textContent = d.msg;
+    el.appendChild(s); el.appendChild(document.createElement('br'));
+    el.scrollTop = el.scrollHeight;
+  };
+  es.onerror = () => es.close();
+}
+
+function setPill(id, st, lbl) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.className = `pill ${st}`;
+  el.textContent = lbl || (st==='running'?'RUNNING':st==='done'?'DONE ✓':'PENDING');
+}
+
+function fmt(v) {
+  if(v==null) return '—';
+  if(typeof v === 'number' && v > 100) return v.toLocaleString('en-IN', {maximumFractionDigits:0});
+  return v;
+}
+
+function bumpVer(ver, history) {
+  const vn = document.getElementById('ver-num');
+  const vs = document.getElementById('ver-sub');
+  vn.textContent = `v${ver}`;
+  if(ver===1) vs.textContent = 'initial model';
+  else vs.textContent = `${ver-1} aggregation${ver>2?'s':''}`;
+  if(ver !== lastVersion){ vn.classList.remove('bump'); void vn.offsetWidth; vn.classList.add('bump'); lastVersion=ver; }
+
+  if(history && history.length > 0) {
+    document.getElementById('chain-card').style.display = 'block';
+    const row = document.getElementById('chain-row');
+    row.innerHTML = '';
+    history.forEach((h, i) => {
+      const cls = i===history.length-1 ? 'latest' : (h.version===1?'initial':'agg');
+      if(i>0){ const arr=document.createElement('span'); arr.className='chain-arrow'; arr.textContent='→'; row.appendChild(arr); }
+      const wrap = document.createElement('div'); wrap.className='chain-item';
+      const fromLabel = h.from || '';
+      wrap.innerHTML = `<div><div class="chain-ver ${cls}">v${h.version}</div><div class="chain-from">${fromLabel}</div></div>`;
+      row.appendChild(wrap);
+    });
+  }
+}
+
+function refreshStatus() {
+  fetch('/api/status').then(r=>r.json()).then(s=>{
+    if(s.main_trained) {
+      setPill('s1-pill','done');
+      if(s.main_rmse != null) document.getElementById('mm-rmse').textContent = fmt(s.main_rmse);
+      if(s.main_mae  != null) document.getElementById('mm-mae').textContent  = fmt(s.main_mae);
+      if(s.main_r2   != null) document.getElementById('mm-r2').textContent   = s.main_r2;
+    }
+    if(s.aggregating) setPill('agg-pill','running','AGGREGATING');
+
+    if(s.history && s.history.length > 0) {
+      bumpVer(s.model_version, s.history);
+      const aggEntries = s.history.filter(h => h.version > 1);
+      if(aggEntries.length > 0) {
+        const latest = aggEntries[aggEntries.length-1];
+        document.getElementById('v2-rmse').textContent = fmt(latest.rmse);
+        document.getElementById('v2-mae').textContent  = fmt(latest.mae);
+        document.getElementById('v2-r2').textContent   = latest.r2;
+        setPill('agg-pill','done','DONE ✓');
+
+        const avg = k => {
+          const vals = aggEntries.map(h => h[k]).filter(v=>v!=null);
+          if(!vals.length) return '—';
+          const a = vals.reduce((s,v)=>s+v,0)/vals.length;
+          return k==='r2' ? Math.round(a*10000)/10000 : Math.round(a);
+        };
+        document.getElementById('avg-rmse').textContent = fmt(avg('rmse'));
+        document.getElementById('avg-mae').textContent  = fmt(avg('mae'));
+        document.getElementById('avg-r2').textContent   = avg('r2');
+      }
+
+      document.getElementById('hist-card').style.display = 'block';
+      const tb = document.getElementById('hist-tbody'); tb.innerHTML = '';
+      [...s.history].reverse().forEach((h, i) => {
+        const cls = i===0 ? 'hl' : '';
+        tb.innerHTML += `<tr class="${cls}">
+          <td class="ver">v${h.version}</td>
+          <td style="color:var(--dim);font-size:11px">${h.from}</td>
+          <td style="color:var(--sky)">${h.rmse != null ? '₹'+fmt(h.rmse) : '—'}</td>
+          <td style="color:var(--gold)">${h.mae  != null ? '₹'+fmt(h.mae)  : '—'}</td>
+          <td style="color:var(--green)">${h.r2 ?? '—'}</td></tr>`;
+      });
+    }
+
+    if(s.split_summary && document.getElementById('split-tbody').children.length===0) {
+      const sp = s.split_summary;
+      [['Set-1','Main Model',sp.set1],['Set-2','Economy Eval',sp.set2],['Set-3','Business Eval',sp.set3]]
+        .forEach(([n,p,d]) => {
+          document.getElementById('split-tbody').innerHTML +=
+            `<tr><td class="set-name">${n}</td><td style="color:var(--dim)">${p}</td>
+             <td>${(d.train||0).toLocaleString()}</td><td>${(d.test||0).toLocaleString()}</td>
+             <td style="color:var(--gold)">₹${(d.mean_price||0).toLocaleString()}</td></tr>`;
+        });
+      document.getElementById('split-block').style.display = 'block';
+    }
+  }).catch(()=>{});
+}
+
+function listenAgg() {
+  const el = document.getElementById('log-agg');
+  const es = new EventSource('/stream/aggregate');
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if(d.msg==='__PING__') return;
+    if(d.msg==='__DONE__'){ es.close(); setTimeout(listenAgg, 1500); return; }
+    const s = document.createElement('span');
+    s.className = `ll ${d.kind}`; s.textContent = d.msg;
+    el.appendChild(s); el.appendChild(document.createElement('br'));
+    el.scrollTop = el.scrollHeight;
+    refreshStatus();
+  };
+  es.onerror = () => { es.close(); setTimeout(listenAgg, 3000); };
+}
+
+streamLog('main', 'log-main');
+refreshStatus();
+setInterval(refreshStatus, 3000);
+listenAgg();
+</script>
+</body>
+</html>

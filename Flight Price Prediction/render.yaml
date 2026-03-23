@@ -1,0 +1,66 @@
+services:
+  # ─────────────────────────────────────────────────────────────
+  # 1. MAIN SERVER  — Aggregation & FL coordinator
+  #    Deploy this first, then paste its URL into the company
+  #    servers' MAIN_SERVER_URL environment variable.
+  # ─────────────────────────────────────────────────────────────
+  - type: web
+    name: fl-main-server
+    runtime: python
+    rootDir: main_server
+    buildCommand: pip install -r ../requirements.txt
+    startCommand: >
+      gunicorn app:app
+      --bind 0.0.0.0:$PORT
+      --worker-class gthread
+      --threads 4
+      --timeout 300
+      --keep-alive 30
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+
+  # ─────────────────────────────────────────────────────────────
+  # 2. COMPANY 1 SERVER  — Economy Airline
+  #    After deploying fl-main-server, set MAIN_SERVER_URL to
+  #    its public Render URL (e.g. https://fl-main-server.onrender.com)
+  # ─────────────────────────────────────────────────────────────
+  - type: web
+    name: fl-company1-server
+    runtime: python
+    rootDir: company1_server
+    buildCommand: pip install -r ../requirements.txt
+    startCommand: >
+      gunicorn app:app
+      --bind 0.0.0.0:$PORT
+      --worker-class gthread
+      --threads 4
+      --timeout 300
+      --keep-alive 30
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: MAIN_SERVER_URL
+        sync: false   # Set manually: https://fl-main-server.onrender.com
+
+  # ─────────────────────────────────────────────────────────────
+  # 3. COMPANY 2 SERVER  — Business Airline
+  #    Same as above — set MAIN_SERVER_URL after main is live.
+  # ─────────────────────────────────────────────────────────────
+  - type: web
+    name: fl-company2-server
+    runtime: python
+    rootDir: company2_server
+    buildCommand: pip install -r ../requirements.txt
+    startCommand: >
+      gunicorn app:app
+      --bind 0.0.0.0:$PORT
+      --worker-class gthread
+      --threads 4
+      --timeout 300
+      --keep-alive 30
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: MAIN_SERVER_URL
+        sync: false   # Set manually: https://fl-main-server.onrender.com

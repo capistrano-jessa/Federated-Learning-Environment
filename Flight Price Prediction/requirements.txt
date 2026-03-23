@@ -1,0 +1,7 @@
+flask>=2.3
+requests
+pandas
+numpy
+scikit-learn
+joblib
+gunicorn[gthread]

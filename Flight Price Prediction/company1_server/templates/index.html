@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Economy Airline — FL Client</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#040b0f;--bg2:#07121a;--bg3:#0b1921;--bg4:#0f2130;
+  --border:#122030;--border2:#1a3048;
+  --text:#b0c8dc;--dim:#365870;--bright:#e0f0ff;
+  --teal:#2dd4bf;--teal-dim:#0a3830;--teal-glow:rgba(45,212,191,.11);
+  --sky:#38bdf8;--sky-dim:#0d3a56;--sky-glow:rgba(56,189,248,.1);
+  --gold:#f59e0b;--gold-dim:#6b4206;--gold-glow:rgba(245,158,11,.1);
+  --green:#34d399;--green-dim:#0a3028;--green-glow:rgba(52,211,153,.1);
+  --red:#f87171;--orange:#fb923c;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(ellipse 50% 30% at 20% 0%, rgba(45,212,191,.05) 0%, transparent 60%),
+    linear-gradient(rgba(18,32,48,.3) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(18,32,48,.3) 1px,transparent 1px);
+  background-size:100% 100%,48px 48px,48px 48px}
+
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 24px 80px}
+
+header{padding:28px 0 22px;border-bottom:1px solid var(--border);margin-bottom:28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.h-brand{display:flex;align-items:center;gap:14px}
+.h-icon{width:42px;height:42px;border-radius:10px;background:var(--teal-glow);border:1px solid var(--teal-dim);
+  display:flex;align-items:center;justify-content:center;font-size:22px}
+.h-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--bright)}
+.h-sub{font-size:10px;color:var(--dim);margin-top:3px;letter-spacing:.08em;text-transform:uppercase}
+.h-right{display:flex;align-items:center;gap:10px}
+.env-pill{font-size:10px;padding:4px 12px;border-radius:20px;
+  background:var(--teal-glow);border:1px solid var(--teal-dim);color:var(--teal);letter-spacing:.06em}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.card-head{padding:13px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--bright)}
+.card-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.sec-label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.met{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:12px 14px;text-align:center}
+.met .ml{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.met .mv{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--bright)}
+.met .mv.t{color:var(--teal)} .met .mv.g{color:var(--gold)} .met .mv.gr{color:var(--green)}
+.met .mu{font-size:9px;color:var(--dim);margin-top:2px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.input-grp{display:flex;flex-direction:column;gap:5px}
+.input-grp label{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.input-grp input{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;
+  padding:8px 12px;color:var(--bright);font-family:'Inter',sans-serif;font-size:12px;outline:none;
+  transition:border-color .15s}
+.input-grp input:focus{border-color:var(--teal)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:8px;
+  border:1px solid;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-teal{background:var(--teal-glow);border-color:var(--teal-dim);color:var(--teal)}
+.btn-teal:not(:disabled):hover{background:rgba(45,212,191,.2);border-color:var(--teal);
+  box-shadow:0 0 14px rgba(45,212,191,.2)}
+.btn-sky{background:var(--sky-glow);border-color:var(--sky-dim);color:var(--sky)}
+.btn-sky:not(:disabled):hover{background:rgba(56,189,248,.2);border-color:var(--sky);
+  box-shadow:0 0 14px rgba(56,189,248,.2)}
+.btn-gold{background:var(--gold-glow);border-color:var(--gold-dim);color:var(--gold)}
+.btn-gold:not(:disabled):hover{background:rgba(245,158,11,.2);border-color:var(--gold)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+
+.log-wrap{background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.log-head{background:var(--bg3);border-bottom:1px solid var(--border);padding:9px 14px;
+  display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:5px} .dot{width:8px;height:8px;border-radius:50%}
+.log-lbl{font-size:10px;color:var(--dim)}
+.log-body{padding:12px 16px;height:240px;overflow-y:auto;font-size:11px;line-height:1.8;
+  font-family:'Space Grotesk',monospace;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.log-body::-webkit-scrollbar{width:3px}
+.log-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.ll{display:block;padding:1px 0}
+.ll.info{color:var(--text)} .ll.success{color:var(--green)} .ll.metric{color:var(--gold)}
+.ll.data{color:#4a7a9b} .ll.warn{color:var(--orange)} .ll.error{color:var(--red)} .ll.divider{color:var(--border2)}
+
+.pill{font-size:10px;padding:3px 10px;border-radius:20px;border:1px solid;letter-spacing:.05em;font-weight:500}
+.pill.pending{border-color:var(--border2);color:var(--dim)}
+.pill.running{border-color:var(--teal-dim);color:var(--teal);background:var(--teal-glow)}
+.pill.done{border-color:var(--green-dim);color:var(--green);background:var(--green-glow)}
+.pill.warn{border-color:var(--gold-dim);color:var(--gold);background:var(--gold-glow)}
+
+.status-row{display:flex;gap:10px;flex-wrap:wrap}
+.status-chip{background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+  padding:8px 14px;font-size:11px;display:flex;align-items:center;gap:8px}
+.status-chip .sc-label{color:var(--dim);font-size:10px}
+.status-chip .sc-val{color:var(--bright);font-weight:600}
+.status-chip.active{border-color:var(--teal-dim);background:var(--teal-glow)}
+.status-chip.active .sc-val{color:var(--teal)}
+
+.scenario-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border-radius:6px;font-size:11px;font-weight:600;border:1px solid}
+.scenario-badge.warn{background:var(--gold-glow);border-color:var(--gold-dim);color:var(--gold)}
+.scenario-badge.ok{background:var(--green-glow);border-color:var(--green-dim);color:var(--green)}
+
+.spinner{display:inline-block;width:9px;height:9px;border:2px solid transparent;
+  border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="h-brand">
+    <div class="h-icon">🪑</div>
+    <div>
+      <div class="h-title">Economy Airline — FL Client</div>
+      <div class="h-sub">Federated Learning · Economy Class Flights · Port 8001</div>
+    </div>
+  </div>
+  <div class="h-right">
+    <span class="env-pill">ENV 2 · PORT 8001</span>
+  </div>
+</header>
+
+<!-- Dataset Info -->
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">Local Dataset — economy.csv</div>
+    <span class="pill done">PRIVATE</span>
+  </div>
+  <div class="card-body">
+    <div class="status-row">
+      <div class="status-chip"><span>🗄️</span><div><div class="sc-val">540,029 rows</div><div class="sc-label">Economy class flights</div></div></div>
+      <div class="status-chip"><span>✈️</span><div><div class="sc-val">6 Airlines</div><div class="sc-label">SpiceJet, AirAsia, Vistara…</div></div></div>
+      <div class="status-chip"><span>💰</span><div><div class="sc-val">Economy Fares</div><div class="sc-label">Low-cost carrier data</div></div></div>
+      <div class="status-chip"><span>🔒</span><div><div class="sc-val">Not Shared</div><div class="sc-label">Only model weights sent</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Status Overview -->
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">FL Client Status</div>
+    <span class="pill pending" id="status-pill">IDLE</span>
+  </div>
+  <div class="card-body">
+    <div class="status-row">
+      <div class="status-chip" id="chip-deploy">
+        <span>📡</span>
+        <div><div class="sc-val" id="chip-deploy-val">—</div><div class="sc-label">Model Deployed</div></div>
+      </div>
+      <div class="status-chip" id="chip-ver">
+        <span>🔖</span>
+        <div><div class="sc-val" id="chip-ver-val">—</div><div class="sc-label">Version Pulled</div></div>
+      </div>
+      <div class="status-chip" id="chip-retrain">
+        <span>🔄</span>
+        <div><div class="sc-val" id="chip-retrain-val">0</div><div class="sc-label">Retrains</div></div>
+      </div>
+      <div class="status-chip" id="chip-submit">
+        <span>📤</span>
+        <div><div class="sc-val" id="chip-submit-val">0</div><div class="sc-label">Submissions</div></div>
+      </div>
+    </div>
+    <div id="scenario-row" style="display:none">
+      <div class="sec-label">Detected Scenario</div>
+      <span class="scenario-badge warn" id="scenario-badge">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- Retrain Config -->
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">Step 3 — Deploy, Evaluate &amp; Retrain</div>
+    <span class="pill pending" id="retrain-pill">READY</span>
+  </div>
+  <div class="card-body">
+    <div style="font-size:11px;color:var(--dim)">
+      Pulls current global model from Main Server, evaluates on local economy data, then retrains a new RF Regressor.
+    </div>
+    <div class="two-col">
+      <div class="input-grp">
+        <label>Initial Test Sample (n)</label>
+        <input type="number" id="initial-n" value="200" min="50" max="5000" step="50"/>
+      </div>
+      <div class="input-grp">
+        <label>Extended Test Sample (n)</label>
+        <input type="number" id="extended-n" value="500" min="100" max="10000" step="100"/>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Evaluation RMSE</div>
+      <div class="metrics">
+        <div class="met"><div class="ml">Initial RMSE</div><div class="mv t" id="m-init">—</div><div class="mu">INR</div></div>
+        <div class="met"><div class="ml">Extended RMSE</div><div class="mv t" id="m-ext">—</div><div class="mu">INR</div></div>
+        <div class="met"><div class="ml">Baseline RMSE</div><div class="mv" id="m-base" style="color:var(--dim)">—</div><div class="mu">INR (main v1)</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label">Retrained Model Metrics (economy.csv test split)</div>
+      <div class="metrics">
+        <div class="met"><div class="ml">RMSE</div><div class="mv t" id="c1-rmse">—</div><div class="mu">INR</div></div>
+        <div class="met"><div class="ml">MAE</div><div class="mv g" id="c1-mae">—</div><div class="mu">INR</div></div>
+        <div class="met"><div class="ml">R²</div><div class="mv gr" id="c1-r2">—</div><div class="mu">score</div></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-teal" id="btn-run" onclick="runRetrain()">
+        <span>⚡</span> Deploy &amp; Retrain
+      </button>
+    </div>
+    <div class="log-wrap">
+      <div class="log-head">
+        <div class="dots">
+          <div class="dot" style="background:var(--teal)"></div>
+          <div class="dot" style="background:var(--teal)"></div>
+          <div class="dot" style="background:var(--teal)"></div>
+        </div>
+        <span class="log-lbl" style="margin-left:8px">company1.log</span>
+      </div>
+      <div class="log-body" id="log-c1"><span class="ll data">Ready. Click "Deploy & Retrain" to start.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Submit -->
+<div class="card">
+  <div class="card-head">
+    <div class="card-title">Step 4 — Submit Model to FL Hub</div>
+    <span class="pill pending" id="submit-pill">WAITING</span>
+  </div>
+  <div class="card-body">
+    <div style="font-size:11px;color:var(--dim)">
+      Only model weights (decision trees) are transmitted. Raw economy.csv data never leaves this server.
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" id="btn-submit" onclick="submitModel()" disabled>
+        <span>📤</span> Submit to FL Hub
+      </button>
+    </div>
+    <div class="log-wrap">
+      <div class="log-head">
+        <div class="dots">
+          <div class="dot" style="background:var(--gold)"></div>
+          <div class="dot" style="background:var(--gold)"></div>
+          <div class="dot" style="background:var(--gold)"></div>
+        </div>
+        <span class="log-lbl" style="margin-left:8px">submit.log</span>
+      </div>
+      <div class="log-body" id="log-submit"><span class="ll data">Submit log will appear here...</span></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+</div>
+<script>
+function fmt(v) {
+  if(v==null) return '—';
+  if(typeof v === 'number' && v > 100) return v.toLocaleString('en-IN', {maximumFractionDigits:0});
+  return v;
+}
+
+function streamLog(ch, domId, onDone) {
+  const el = document.getElementById(domId);
+  const es = new EventSource(`/stream/${ch}`);
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if(d.msg==='__PING__') return;
+    if(d.msg==='__DONE__'){
+      es.close();
+      setTimeout(() => { if(onDone) onDone(); waitForMetrics(); }, 600);
+      return;
+    }
+    const s = document.createElement('span');
+    s.className = `ll ${d.kind}`; s.textContent = d.msg;
+    el.appendChild(s); el.appendChild(document.createElement('br'));
+    el.scrollTop = el.scrollHeight;
+  };
+  es.onerror = () => es.close();
+}
+
+function waitForMetrics(attempts) {
+  attempts = attempts || 0;
+  if(attempts > 20) return;
+  fetch('/api/status').then(r=>r.json()).then(s=>{
+    if(s.c1_rmse != null){ applyMetrics(s); }
+    else { setTimeout(()=>waitForMetrics(attempts+1), 500); }
+  }).catch(()=> setTimeout(()=>waitForMetrics(attempts+1), 500));
+}
+
+function applyMetrics(s) {
+  if(s.c1_rmse != null) document.getElementById('c1-rmse').textContent = '₹'+fmt(s.c1_rmse);
+  if(s.c1_mae  != null) document.getElementById('c1-mae').textContent  = '₹'+fmt(s.c1_mae);
+  if(s.c1_r2   != null) document.getElementById('c1-r2').textContent   = s.c1_r2;
+  if(s.retrained){
+    document.getElementById('btn-submit').disabled = false;
+    setPill('retrain-pill','done');
+    setPill('status-pill','done','RETRAINED');
+  }
+}
+
+function setPill(id, st, lbl) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.className = `pill ${st}`;
+  el.textContent = lbl || (st==='running'?'RUNNING':st==='done'?'DONE ✓':'PENDING');
+}
+
+function setChip(id, val, active) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(active) el.classList.add('active'); else el.classList.remove('active');
+}
+
+function runRetrain() {
+  const btn = document.getElementById('btn-run');
+  btn.disabled = true;
+  setPill('retrain-pill','running');
+  setPill('status-pill','running','RUNNING');
+  const in_ = parseInt(document.getElementById('initial-n').value)||200;
+  const ex_  = parseInt(document.getElementById('extended-n').value)||500;
+  streamLog('c1', 'log-c1', ()=>{ btn.disabled = false; refreshStatus(); });
+  fetch('/api/run', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({initial_n: in_, extended_n: ex_})
+  });
+}
+
+function submitModel() {
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  setPill('submit-pill','running');
+  streamLog('submit','log-submit',()=>{ refreshStatus(); });
+  fetch('/api/submit', {method:'POST'});
+}
+
+let _pollFast = false;
+
+function refreshStatus() {
+  fetch('/api/status').then(r=>r.json()).then(s=>{
+    if(s.deployed){
+      setChip('chip-deploy',null,true);
+      document.getElementById('chip-deploy-val').textContent = 'Yes';
+    }
+    if(s.main_ver_pulled != null)
+      document.getElementById('chip-ver-val').textContent = `v${s.main_ver_pulled}`;
+    document.getElementById('chip-retrain-val').textContent = s.retrain_count || 0;
+    document.getElementById('chip-submit-val').textContent  = s.submit_count  || 0;
+
+    if(s.main_rmse   != null) document.getElementById('m-base').textContent = '₹'+fmt(s.main_rmse);
+    if(s.acc_initial != null) document.getElementById('m-init').textContent = '₹'+fmt(s.acc_initial);
+    if(s.acc_extended!= null) document.getElementById('m-ext').textContent  = '₹'+fmt(s.acc_extended);
+
+    applyMetrics(s);
+
+    if(s.scenario){
+      document.getElementById('scenario-row').style.display='block';
+      const sb = document.getElementById('scenario-badge');
+      sb.textContent = `Scenario ${s.scenario}`;
+      sb.className = `scenario-badge ${s.scenario.includes('stable')?'ok':'warn'}`;
+    }
+    if(s.submitted){ setPill('submit-pill','done'); }
+
+    _pollFast = !!(s.running && Object.values(s.running).some(v=>v));
+  }).catch(()=>{});
+}
+
+refreshStatus();
+setInterval(()=>{ if(_pollFast) refreshStatus(); }, 1000);
+setInterval(refreshStatus, 3000);
+</script>
+</body>
+</html>
